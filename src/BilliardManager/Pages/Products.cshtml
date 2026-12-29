@@ -1,0 +1,18 @@
+@page
+@model ProductsModel
+@{ ViewData["Title"] = "Món"; }
+<h1>Đồ ăn, thức uống</h1>
+<section class="card">
+@foreach (var p in Model.Products.Append(new Product(0, "", "", 0, 0, true)))
+{
+    <form method="post" class="row">
+        <input type="hidden" name="id" value="@p.Id">
+        <label>@(p.Id == 0 ? "Thêm món mới" : "Tên") <input name="name" value="@p.Name" maxlength="100" required></label>
+        <label>Đơn vị <input name="unit" value="@p.Unit" maxlength="20" required></label>
+        <label>Giá (đ) <input name="price" type="number" min="1" value="@(p.Id == 0 ? "" : p.Price.ToString("0"))" required></label>
+        <label>Tồn kho <input name="stock" type="number" min="0" value="@p.Stock" required></label>
+        <label>Bán <select name="active"><option value="true" selected="@p.IsActive">Có</option><option value="false" selected="@(!p.IsActive)">Ngừng</option></select></label>
+        <button>@(p.Id == 0 ? "Thêm" : "Lưu")</button>
+    </form>
+}
+</section>

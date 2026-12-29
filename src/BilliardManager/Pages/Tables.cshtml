@@ -1,0 +1,17 @@
+@page
+@model TablesModel
+@{ ViewData["Title"] = "Quản lý bàn"; }
+<h1>Quản lý bàn</h1>
+<section class="card">
+@foreach (var t in Model.Tables.Append(new BilliardTable(0, "", "Pool", 0, false)))
+{
+    <form method="post" class="row">
+        <input type="hidden" name="id" value="@t.Id">
+        <label>@(t.Id == 0 ? "Thêm bàn mới" : "Tên") <input name="name" value="@t.Name" maxlength="100" required></label>
+        <label>Loại <input name="type" value="@t.Type" maxlength="20" required></label>
+        <label>Giá/giờ (đ) <input name="price" type="number" min="1" value="@(t.Id == 0 ? "" : t.PricePerHour.ToString("0"))" required></label>
+        <label>Tình trạng <select name="maintenance"><option value="false" selected="@(!t.Maintenance)">Dùng được</option><option value="true" selected="@t.Maintenance">Bảo trì</option></select></label>
+        <button>@(t.Id == 0 ? "Thêm" : "Lưu")</button>
+    </form>
+}
+</section>

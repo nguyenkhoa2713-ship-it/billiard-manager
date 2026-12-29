@@ -1,0 +1,67 @@
+@page
+@model BilliardManager.Pages.Users.IndexModel
+@{ ViewData["Title"] = "Tài khoản"; }
+<h1>Tài khoản nhân viên</h1>
+<div class="card scroll">
+<table>
+    <thead><tr><th>Tài khoản</th><th>Họ tên</th><th>Vai trò</th><th>Trạng thái</th><th>Đặt mật khẩu tạm</th></tr></thead>
+    <tbody>
+    @foreach (var a in Model.Accounts)
+    {
+        var self = a.Id == User.UserId();
+        <tr>
+            <td>@a.Username</td>
+            <td>@a.FullName</td>
+            <td>
+                @if (self) { @a.Role }
+                else
+                {
+                    <form method="post" asp-page-handler="Role" class="inline">
+                        <input type="hidden" name="id" value="@a.Id">
+                        <select name="role">
+                            @foreach (var r in Enum.GetValues<Role>())
+                            {
+                                <option value="@r" selected="@(r == a.Role)">@r</option>
+                            }
+                        </select>
+                        <button class="ghost">Đổi</button>
+                    </form>
+                }
+            </td>
+            <td>
+                @(a.IsActive ? "Hoạt động" : "Đã khóa")
+                @if (!self)
+                {
+                    <form method="post" asp-page-handler="Active" class="inline">
+                        <input type="hidden" name="id" value="@a.Id">
+                        <input type="hidden" name="active" value="@(a.IsActive ? "false" : "true")">
+                        <button class="ghost">@(a.IsActive ? "Khóa" : "Mở khóa")</button>
+                    </form>
+                }
+            </td>
+            <td>
+                @if (!self)
+                {
+                    <form method="post" asp-page-handler="Reset" class="inline">
+                        <input type="hidden" name="id" value="@a.Id">
+                        <input name="password" type="password" maxlength="128" autocomplete="new-password" required>
+                        <button class="ghost">Đặt lại</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+
+<section class="card narrow">
+    <h2>Thêm tài khoản</h2>
+    <form method="post" asp-page-handler="Create">
+        <label>Tài khoản <input name="username" maxlength="32" required></label>
+        <label>Họ tên <input name="fullName" maxlength="100" required></label>
+        <label>Vai trò <select name="role" asp-items="Html.GetEnumSelectList<Role>()"></select></label>
+        <label>Mật khẩu tạm <input name="password" type="password" maxlength="128" autocomplete="new-password" required></label>
+        <button>Tạo tài khoản</button>
+    </form>
+</section>

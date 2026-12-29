@@ -1,0 +1,34 @@
+@page
+@model ShiftModel
+@{ ViewData["Title"] = "Ca làm việc"; }
+<h1>Ca làm việc</h1>
+<section class="card">
+@if (Model.Current is null)
+{
+    <form method="post" asp-page-handler="Open" class="row">
+        <label>Tiền mặt đầu ca (đ) <input name="cash" type="number" min="0" step="1000" required></label>
+        <button>Mở ca</button>
+    </form>
+}
+else
+{
+    <p>Ca #@Model.Current.Id mở lúc @LocalTime.Format(Model.Current.OpenedAt), đầu ca @Money.Format(Model.Current.OpeningCash).</p>
+    <form method="post" asp-page-handler="Close" class="row">
+        <label>Đếm tiền trong két, nhập số thực tế (đ) <input name="cash" type="number" min="0" step="1000" required></label>
+        <button>Chốt ca</button>
+    </form>
+}
+</section>
+<div class="card scroll"><table>
+    <thead><tr><th>Ca</th><th>Nhân viên</th><th>Mở</th><th>Chốt</th><th class="num">Hệ thống</th><th class="num">Đếm được</th><th class="num">Lệch</th></tr></thead>
+    <tbody>
+    @foreach (var s in Model.History)
+    {
+        <tr>
+            <td>#@s.Id</td><td>@Model.Names.GetValueOrDefault(s.UserId)</td><td>@LocalTime.Format(s.OpenedAt)</td><td>@LocalTime.Format(s.ClosedAt!.Value)</td>
+            <td class="num">@Money.Format(s.ExpectedCash!.Value)</td><td class="num">@Money.Format(s.CountedCash!.Value)</td>
+            <td class="num @(s.CountedCash == s.ExpectedCash ? "" : "error")">@Money.Format(s.CountedCash!.Value - s.ExpectedCash!.Value)</td>
+        </tr>
+    }
+    </tbody>
+</table></div>

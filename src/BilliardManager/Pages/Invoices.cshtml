@@ -1,0 +1,42 @@
+@page
+@model InvoicesModel
+@{ ViewData["Title"] = "Hóa đơn"; }
+<h1>Hóa đơn</h1>
+<div class="card scroll"><table>
+    <thead><tr><th>#</th><th>Thời gian</th><th>Bàn</th><th>Người lập</th><th class="num">Giờ</th><th class="num">Dịch vụ</th><th class="num">Giảm</th><th class="num">Tổng</th><th>Hình thức</th><th>Trạng thái</th></tr></thead>
+    <tbody>
+    @foreach (var i in Model.Invoices)
+    {
+        var voided = i.Status == InvoiceStatus.Voided;
+        <tr class="@(voided ? "void" : "")">
+            <td>@i.Id</td><td>@LocalTime.Format(i.CreatedAt)</td><td>@i.TableName</td><td>@Model.Name(i.CreatedBy)</td>
+            <td class="num">@Money.Format(i.HourAmount)</td><td class="num">@Money.Format(i.ServiceAmount)</td>
+            <td class="num" title="@i.DiscountReason">@Money.Format(i.Discount)</td><td class="num">@Money.Format(i.Total)</td>
+            <td>@(i.Method == PaymentMethod.Cash ? "Tiền mặt" : "Chuyển khoản")</td>
+            <td>
+                @if (voided) { <span>Đã hủy: @i.VoidReason (duyệt: @Model.Name(i.VoidDecidedBy))</span> }
+                else if (i.Status == InvoiceStatus.VoidRequested)
+                {
+                    <span>Chờ duyệt hủy: @i.VoidReason (@Model.Name(i.VoidRequestedBy))</span>
+                    @if (Model.CanVoid && i.CreatedBy != User.UserId() && i.VoidRequestedBy != User.UserId())
+                    {
+                        <form method="post" asp-page-handler="Decide" class="inline">
+                            <input type="hidden" name="invoiceId" value="@i.Id">
+                            <button name="approve" value="true">Duyệt</button>
+                            <button name="approve" value="false" class="ghost">Từ chối</button>
+                        </form>
+                    }
+                }
+                else if (Model.CanVoid || i.CreatedBy == User.UserId())
+                {
+                    <form method="post" asp-page-handler="Request" class="inline">
+                        <input type="hidden" name="invoiceId" value="@i.Id">
+                        <input name="reason" placeholder="Lý do hủy" maxlength="200" required>
+                        <button class="ghost">Đề nghị hủy</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table></div>

@@ -1,0 +1,27 @@
+@page
+@model IndexModel
+@{ ViewData["Title"] = "Bàn"; }
+<h1>Sơ đồ bàn</h1>
+<div class="grid">
+@foreach (var t in Model.Tables)
+{
+    var session = Model.Open.FirstOrDefault(s => s.TableId == t.Id);
+    <article class="card @(session is null ? "" : "busy")">
+        <h2>@t.Name</h2>
+        <p>@t.Type · @Money.Format(t.PricePerHour)/giờ</p>
+        @if (session is not null)
+        {
+            <p>Đang chơi từ @LocalTime.Format(session.StartedAt)</p>
+            <a asp-page="/Session" asp-route-id="@session.Id">Gọi món / Thanh toán</a>
+        }
+        else if (t.Maintenance) { <span class="badge">Bảo trì</span> }
+        else
+        {
+            <form method="post">
+                <input type="hidden" name="tableId" value="@t.Id">
+                <button>Mở bàn</button>
+            </form>
+        }
+    </article>
+}
+</div>

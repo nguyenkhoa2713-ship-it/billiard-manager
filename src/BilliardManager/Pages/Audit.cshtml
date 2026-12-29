@@ -1,0 +1,15 @@
+@page
+@model AuditModel
+@{ ViewData["Title"] = "Nhật ký"; }
+<h1>Nhật ký thao tác</h1>
+@if (Model.Tampered is { } id) { <p class="error" role="alert">CẢNH BÁO: nhật ký đã bị can thiệp từ dòng #@id.</p> }
+else { <p class="notice">Chuỗi nhật ký nguyên vẹn (@Model.Count dòng).</p> }
+<div class="card scroll"><table>
+    <thead><tr><th>#</th><th>Thời gian</th><th>Người dùng</th><th>Thao tác</th><th>Chi tiết</th></tr></thead>
+    <tbody>
+    @foreach (var e in Model.Entries)
+    {
+        <tr><td>@e.Id</td><td>@LocalTime.Format(e.At)</td><td>@e.Username</td><td>@e.Action</td><td>@e.Detail</td></tr>
+    }
+    </tbody>
+</table></div>

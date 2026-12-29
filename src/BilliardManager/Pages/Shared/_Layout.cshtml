@@ -1,0 +1,37 @@
+@using System.Security.Claims
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] · Quán Bi Da</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <header>
+        <strong>Quán Bi Da</strong>
+        <nav>
+            @{ Enum.TryParse<Role>(User.FindFirstValue(ClaimTypes.Role), out var role); }
+            <a href="/">Bàn</a>
+            <a href="/Shift">Ca</a>
+            <a href="/Invoices">Hóa đơn</a>
+            @if (Permissions.Allows(role, Permission.ManageCatalog)) { <a href="/Products">Món</a> <a href="/Tables">Quản lý bàn</a> }
+            @if (Permissions.Allows(role, Permission.ViewReports)) { <a href="/Reports">Báo cáo</a> <a href="/Audit">Nhật ký</a> }
+            @if (Permissions.Allows(role, Permission.ManageUsers)) { <a href="/Users">Tài khoản</a> }
+            <a href="/ChangePassword">Đổi mật khẩu</a>
+        </nav>
+        <form method="post" asp-page="/Logout">
+            <span>@User.Identity.Name</span>
+            <button class="ghost">Đăng xuất</button>
+        </form>
+    </header>
+}
+<main>
+    @if (TempData["Message"] is string message) { <p class="notice" role="status">@message</p> }
+    @RenderBody()
+</main>
+</body>
+</html>

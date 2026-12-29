@@ -1,0 +1,26 @@
+@page
+@model ReportsModel
+@{ ViewData["Title"] = "Báo cáo"; }
+<h1>Báo cáo doanh thu</h1>
+<form method="get" class="row">
+    <label>Từ ngày <input type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")"></label>
+    <label>Đến ngày <input type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")"></label>
+    <button>Xem</button>
+</form>
+<p class="noprint">Muốn lưu PDF: nhấn Cmd+P rồi chọn “Save as PDF”.</p>
+<section class="card">
+    <p>Kỳ @Model.From.ToString("dd/MM/yyyy") – @Model.To.ToString("dd/MM/yyyy"): @Model.Valid.Count hóa đơn</p>
+    <p class="total">Doanh thu: @Money.Format(Model.Valid.Sum(i => i.Total))</p>
+    <p>Tiền giờ @Money.Format(Model.Valid.Sum(i => i.HourAmount)) · Dịch vụ @Money.Format(Model.Valid.Sum(i => i.ServiceAmount)) · Giảm giá @Money.Format(Model.Valid.Sum(i => i.Discount))</p>
+    <p>Tiền mặt @Money.Format(Model.Valid.Where(i => i.Method == PaymentMethod.Cash).Sum(i => i.Total)) · Chuyển khoản @Money.Format(Model.Valid.Where(i => i.Method == PaymentMethod.Transfer).Sum(i => i.Total))</p>
+    <p>Hóa đơn đã hủy trong kỳ: @Model.VoidedCount</p>
+</section>
+<section class="card">
+    <h2>Món bán chạy</h2>
+    <table>
+    @foreach (var (name, quantity, amount) in Model.Top)
+    {
+        <tr><td>@name</td><td class="num">@quantity</td><td class="num">@Money.Format(amount)</td></tr>
+    }
+    </table>
+</section>

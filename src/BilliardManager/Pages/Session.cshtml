@@ -1,0 +1,64 @@
+@page
+@model SessionModel
+@{ ViewData["Title"] = "Phiên chơi"; }
+<h1>@Model.TableName · phiên #@Model.Session!.Id</h1>
+<p>Bắt đầu @LocalTime.Format(Model.Session.StartedAt) · @Model.Bill!.Minutes phút</p>
+
+<section class="card">
+    <h2>Gọi món</h2>
+    <form method="post" asp-page-handler="Add" class="row">
+        <input type="hidden" name="id" value="@Model.Session.Id">
+        <label>Món
+            <select name="productId">
+                @foreach (var p in Model.Products) { <option value="@p.Id">@p.Name – @Money.Format(p.Price) (còn @p.Stock)</option> }
+            </select>
+        </label>
+        <label>Số lượng <input name="quantity" type="number" min="1" max="100" value="1" required></label>
+        <button>Thêm</button>
+    </form>
+    <div class="scroll"><table>
+    @foreach (var l in Model.Lines)
+    {
+        <tr>
+            <td>@l.Quantity × @l.ProductName</td>
+            <td class="num">@Money.Format(l.Quantity * l.UnitPrice)</td>
+            <td>
+                @if (Model.CanVoid)
+                {
+                    <form method="post" asp-page-handler="Remove" class="inline">
+                        <input type="hidden" name="id" value="@Model.Session.Id">
+                        <input type="hidden" name="lineId" value="@l.Id">
+                        <input name="reason" placeholder="Lý do hủy" maxlength="200" required>
+                        <button class="ghost">Hủy món</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </table></div>
+</section>
+
+<section class="card">
+    <h2>Thanh toán</h2>
+    <p>Tiền giờ @Money.Format(Model.Bill.HourAmount) + dịch vụ @Money.Format(Model.Bill.ServiceAmount)</p>
+    <p class="total">Tạm tính: @Money.Format(Model.Bill.Total)</p>
+    <form method="post" asp-page-handler="Pay" class="row">
+        <input type="hidden" name="id" value="@Model.Session.Id">
+        <label>Hình thức <select name="method"><option value="Cash">Tiền mặt</option><option value="Transfer">Chuyển khoản</option></select></label>
+        <label>Giảm (%), tối đa @Model.MaxDiscount <input name="discount" type="number" min="0" max="@Model.MaxDiscount" value="0" required></label>
+        <label>Lý do giảm <input name="reason" maxlength="200"></label>
+        <button>Thu tiền và đóng bàn</button>
+    </form>
+</section>
+
+@if (Model.CanVoid)
+{
+    <section class="card">
+        <h2>Hủy phiên (mở nhầm)</h2>
+        <form method="post" asp-page-handler="Cancel" class="row">
+            <input type="hidden" name="id" value="@Model.Session.Id">
+            <label>Lý do <input name="reason" maxlength="200" required></label>
+            <button class="ghost">Hủy phiên</button>
+        </form>
+    </section>
+}

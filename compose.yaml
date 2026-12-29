@@ -1,0 +1,45 @@
+name: billiard-manager
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: bida
+      POSTGRES_DB: bida
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "bida"]
+      interval: 3s
+      retries: 20
+
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Db: Host=db;Database=bida;Username=bida;Password=${DB_PASSWORD}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      KEYS_DIR: /keys
+    volumes:
+      - app-keys:/keys
+    ports:
+      - "127.0.0.1:8090:8080"   # chỉ máy của bạn truy cập được
+
+  test:
+    profiles: [test]
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TEST_DB: Host=db;Database=bida;Username=bida;Password=${DB_PASSWORD:-}
+    volumes:
+      - .:/source:ro
+    command: sh -c "cp -r /source/src /source/tests /tmp/ && rm -rf /tmp/*/*/bin /tmp/*/*/obj && dotnet run --project /tmp/tests/BilliardManager.Tests"
+
+volumes:
+  db-data:
+  app-keys:

@@ -1,0 +1,38 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: bida
+          POSTGRES_DB: bida
+          POSTGRES_PASSWORD: ci-only-password   # database tạm, hủy ngay sau khi chạy
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U bida"
+          --health-interval 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Build, coi cảnh báo là lỗi
+        run: dotnet build tests/BilliardManager.Tests -warnaserror
+      - name: Kiểm thử
+        run: dotnet run --project tests/BilliardManager.Tests --no-build
+        env:
+          TEST_DB: Host=localhost;Database=bida;Username=bida;Password=ci-only-password
+      - name: Kiểm tra thư viện có lỗ hổng đã biết
+        run: |
+          dotnet list src/BilliardManager package --vulnerable --include-transitive | tee vuln.txt
+          ! grep -q "has the following vulnerable packages" vuln.txt
+      - name: Build image Docker
+        run: docker build .

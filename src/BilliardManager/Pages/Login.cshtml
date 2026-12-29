@@ -1,0 +1,12 @@
+@page
+@model LoginModel
+@{ ViewData["Title"] = "Đăng nhập"; }
+<section class="card narrow">
+    <h1>Đăng nhập</h1>
+    @if (Model.Error is not null) { <p class="error" role="alert">@Model.Error</p> }
+    <form method="post">
+        <label>Tài khoản <input name="username" maxlength="32" autocomplete="username" required autofocus></label>
+        <label>Mật khẩu <input name="password" type="password" maxlength="128" autocomplete="current-password" required></label>
+        <button>Đăng nhập</button>
+    </form>
+</section>

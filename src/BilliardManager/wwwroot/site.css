@@ -1,0 +1,33 @@
+:root { --felt:#0f5c45; --felt-dark:#093b2d; --chalk:#f5f3ec; --ink:#1c2321; --line:#dcd8cc; --brass:#b58a3c; }
+* { box-sizing: border-box; }
+body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--chalk); color:var(--ink); }
+header { display:flex; flex-wrap:wrap; gap:1rem 2rem; align-items:center; padding:.8rem 1.5rem; background:var(--felt-dark); color:#fff; border-bottom:4px solid var(--brass); }
+header nav { display:flex; flex-wrap:wrap; gap:1.1rem; flex:1; }
+header a { color:#fff; }
+header form { display:flex; gap:.75rem; align-items:center; margin:0; }
+main { max-width:1100px; margin:2rem auto; padding:0 1rem; }
+h1 { font-size:1.6rem; } h2 { font-size:1.1rem; margin-top:0; }
+.card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:1.25rem; margin-bottom:1.5rem; }
+.narrow { max-width:420px; margin-inline:auto; }
+.scroll { overflow-x:auto; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px,1fr)); gap:1rem; }
+.grid .card { margin:0; border-top:5px solid var(--felt); }
+.badge { border:1px solid var(--felt); color:var(--felt); border-radius:99px; padding:.1rem .7rem; font-size:.85rem; }
+label { display:block; margin-bottom:.9rem; }
+label input, label select { display:block; width:100%; margin-top:.25rem; }
+input, select { font:inherit; padding:.45rem .6rem; border:1px solid var(--line); border-radius:6px; }
+button { font:inherit; cursor:pointer; padding:.5rem 1rem; border:0; border-radius:6px; background:var(--felt); color:#fff; }
+button.ghost { background:transparent; color:inherit; border:1px solid currentColor; padding:.3rem .7rem; }
+.inline { display:inline-flex; gap:.4rem; align-items:center; margin:0 0 0 .5rem; }
+table { width:100%; border-collapse:collapse; }
+th, td { text-align:left; padding:.6rem .5rem; border-bottom:1px solid var(--line); white-space:nowrap; }
+.error { color:#a3231f; } .notice { background:#f4ead2; padding:.6rem .8rem; border-radius:6px; }
+.grid .card.busy { border-top-color:#b3362f; }
+.row { display:flex; flex-wrap:wrap; gap:.75rem; align-items:end; margin:0 0 .6rem; }
+.row label { margin:0; }
+.num { text-align:right; }
+.total { font-size:1.3rem; font-weight:700; }
+input[type=number] { max-width:11rem; }
+td input { max-width:10rem; }
+.void { color:#777; text-decoration:line-through; }
+@media print { header, form, .noprint { display:none !important; } body { background:#fff; } }
