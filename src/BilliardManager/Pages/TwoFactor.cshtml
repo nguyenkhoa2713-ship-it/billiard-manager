@@ -1,0 +1,22 @@
+@page
+@model TwoFactorModel
+@{ ViewData["Title"] = "Xác thực 2 lớp"; }
+<section class="card narrow">
+    <h1>Xác thực 2 lớp</h1>
+    @if (Model.Error is not null) { <p class="error" role="alert">@Model.Error</p> }
+    <form method="post">
+    @if (Model.Secret is null)
+    {
+        <p>Đang bật. Muốn tắt, nhập mật khẩu và một mã mới.</p>
+    }
+    else
+    {
+        <p>Trong ứng dụng xác thực (Google Authenticator, Microsoft Authenticator…), chọn nhập khóa thủ công, loại theo thời gian, rồi dán khóa này:</p>
+        <p><code>@Model.Secret</code></p>
+        <input type="hidden" name="secret" value="@Model.Secret">
+    }
+        <label>Mật khẩu hiện tại <input name="password" type="password" maxlength="128" required></label>
+        <label>Mã 6 số <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label>
+        <button>@(Model.Secret is null ? "Tắt xác thực 2 lớp" : "Bật xác thực 2 lớp")</button>
+    </form>
+</section>

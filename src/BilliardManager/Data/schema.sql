@@ -99,3 +99,7 @@ CREATE TABLE IF NOT EXISTS audit_log (
     previous_hash TEXT        NOT NULL,
     hash          TEXT        NOT NULL
 );
+
+-- Xác thực 2 lớp (khóa lưu ở dạng đã mã hóa)
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS totp_secret TEXT NULL;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS totp_last_step BIGINT NOT NULL DEFAULT 0;

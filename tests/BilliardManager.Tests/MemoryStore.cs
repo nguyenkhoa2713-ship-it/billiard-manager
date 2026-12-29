@@ -28,6 +28,7 @@ class MemoryStore : IStore
 
     private static Account Copy(Account a) => new()
     {
+        TotpSecret = a.TotpSecret, TotpLastStep = a.TotpLastStep,
         Id = a.Id, Username = a.Username, FullName = a.FullName, PasswordHash = a.PasswordHash,
         Role = a.Role, IsActive = a.IsActive, MustChangePassword = a.MustChangePassword,
         FailedAttempts = a.FailedAttempts, LockedUntil = a.LockedUntil, SecurityStamp = a.SecurityStamp

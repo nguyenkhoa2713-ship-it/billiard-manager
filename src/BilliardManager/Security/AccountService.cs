@@ -8,10 +8,10 @@ public partial class AccountService(IStore store, Authenticator auth, WriteGate 
     [GeneratedRegex("^[A-Za-z0-9._-]{3,32}$")]
     private static partial Regex UsernamePattern();
 
-    public Task<Account?> SignInAsync(string username, string password) => gate.RunAsync(async () =>
+    public Task<Account?> SignInAsync(string username, string password, string? code = null) => gate.RunAsync(async () =>
     {
         var account = await store.FindByUsernameAsync(username);
-        var ok = auth.TrySignIn(account, password);
+        var ok = auth.TrySignIn(account, password, code);
         if (account is not null) await store.UpdateAccountAsync(account);
         // Không ghi lại chuỗi người dùng gõ khi tài khoản không tồn tại (có thể là mật khẩu gõ nhầm ô).
         await audit.AddAsync(account, ok ? "Đăng nhập" : "Đăng nhập thất bại",
@@ -29,11 +29,27 @@ public partial class AccountService(IStore store, Authenticator auth, WriteGate 
     });
 
     /// <returns>Thông báo lỗi, hoặc null nếu thành công.</returns>
+    public Task<string?> SetTwoFactorAsync(int id, string password, string? secret, string code) =>
+        gate.RunAsync<string?>(async () =>
+        {
+            var account = await store.FindByIdAsync(id);
+            if (account is null) return "Không tìm thấy tài khoản.";
+            // Đang bật thì phải đưa mã để tắt; không cho ghi đè khóa cũ.
+            var enabled = account.TotpSecret is not null;
+            var ok = enabled == (secret is null)
+                && auth.TrySignIn(account, password, code, requireCode: enabled)
+                && auth.TrySetTotp(account, secret, code);
+            await store.UpdateAccountAsync(account);
+            if (!ok) return "Mật khẩu hoặc mã không đúng.";
+            await audit.AddAsync(account, secret is null ? "Tắt xác thực 2 lớp" : "Bật xác thực 2 lớp", "");
+            return null;
+        });
+
     public Task<string?> ChangePasswordAsync(int id, string current, string next) => gate.RunAsync<string?>(async () =>
     {
         var account = await store.FindByIdAsync(id);
         if (account is null) return "Không tìm thấy tài khoản.";
-        var ok = auth.TrySignIn(account, current);
+        var ok = auth.TrySignIn(account, current, requireCode: false);
         await store.UpdateAccountAsync(account);
         if (!ok) return "Mật khẩu hiện tại không đúng.";
         if (next == current) return "Mật khẩu mới phải khác mật khẩu cũ.";

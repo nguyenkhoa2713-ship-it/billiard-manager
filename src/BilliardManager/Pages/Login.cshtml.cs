@@ -11,9 +11,9 @@ public class LoginModel(AccountService accounts) : PageModel
 {
     public string? Error { get; private set; }
 
-    public async Task<IActionResult> OnPostAsync(string? username, string? password)
+    public async Task<IActionResult> OnPostAsync(string? username, string? password, string? code)
     {
-        var account = await accounts.SignInAsync(username?.Trim() ?? "", Limit(password));
+        var account = await accounts.SignInAsync(username?.Trim() ?? "", Limit(password), Limit(code));
         if (account is null)
         {
             // Một thông báo chung, không tiết lộ tài khoản có tồn tại hay đang bị khóa.

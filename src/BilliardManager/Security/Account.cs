@@ -10,6 +10,9 @@ public class Account
     public Role Role { get; set; } = Role.Staff;
     public bool IsActive { get; set; } = true;
     public bool MustChangePassword { get; set; } = true;
+    /// <summary>Khóa TOTP đã mã hóa; null là chưa bật xác thực 2 lớp.</summary>
+    public string? TotpSecret { get; set; }
+    public long TotpLastStep { get; set; }
     public int FailedAttempts { get; set; }
     public DateTimeOffset? LockedUntil { get; set; }
     /// <summary>Đổi giá trị này để đăng xuất mọi phiên đang mở của tài khoản.</summary>

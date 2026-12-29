@@ -105,6 +105,24 @@ static class Scenarios
             memory.Tamper(3, "đã sửa");
             Check(await audit.FindTamperedAsync() == 3, "sửa một dòng nhật ký bị phát hiện");
         }
+
+        // ----- Xác thực 2 lớp -----
+        Check(Totp.Code("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", 1) == "287082", "TOTP khớp mẫu RFC 6238");
+        await accounts.CreateAsync(admin, "haibuoc", "Hai Bước", Role.Manager, Temp);
+        var id = (await store.FindByUsernameAsync("haibuoc"))!.Id;
+        var secret = Totp.NewSecret();
+        string Now() => Totp.Code(secret, Totp.Step(clock.Now));
+        Check(await accounts.SetTwoFactorAsync(id, Temp, secret, "000000x") is not null, "mã sai thì không bật");
+        var first = Now();
+        Check(await accounts.SetTwoFactorAsync(id, Temp, secret, first) is null, "bật 2FA");
+        Check((await store.FindByIdAsync(id))!.TotpSecret != secret, "khóa được mã hóa khi lưu");
+        Check(await accounts.SignInAsync("haibuoc", Temp) is null, "thiếu mã thì không đăng nhập được");
+        Check(await accounts.SignInAsync("haibuoc", Temp, first) is null, "mã đã dùng không dùng lại được");
+        clock.Now = clock.Now.AddSeconds(60);
+        Check(await accounts.SignInAsync("haibuoc", Temp, Now()) is not null, "mã mới thì đăng nhập được");
+        for (var i = 0; i < Authenticator.MaxFailedAttempts; i++) await accounts.SignInAsync("haibuoc", Temp, "x");
+        clock.Now = clock.Now.AddSeconds(60);
+        Check(await accounts.SignInAsync("haibuoc", Temp, Now()) is null, "sai mã nhiều lần thì bị khóa");
     }
 }
 

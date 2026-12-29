@@ -9,7 +9,7 @@ public class PostgresStore(DbDataSource db) : IStore
 {
     private const string AccountColumns =
         "id, username, full_name, password_hash, role, is_active, must_change_password, " +
-        "failed_attempts, locked_until, security_stamp";
+        "failed_attempts, locked_until, security_stamp, totp_secret, totp_last_step";
 
     // Giao dịch đang mở của luồng xử lý hiện tại (nếu có).
     private readonly AsyncLocal<DbTransaction?> _tx = new();
@@ -65,9 +65,9 @@ public class PostgresStore(DbDataSource db) : IStore
         await using var cmd = Command(
             "UPDATE accounts SET full_name = $1, password_hash = $2, role = $3, is_active = $4, " +
             "must_change_password = $5, failed_attempts = $6, locked_until = $7, " +
-            "security_stamp = $8 WHERE id = $9",
+            "security_stamp = $8, totp_secret = $10, totp_last_step = $11 WHERE id = $9",
             a.FullName, a.PasswordHash, (short)a.Role, a.IsActive, a.MustChangePassword,
-            a.FailedAttempts, a.LockedUntil, a.SecurityStamp, a.Id);
+            a.FailedAttempts, a.LockedUntil, a.SecurityStamp, a.Id, (object?)a.TotpSecret ?? DBNull.Value, a.TotpLastStep);
         await cmd.ExecuteNonQueryAsync();
     }
 
@@ -164,6 +164,8 @@ public class PostgresStore(DbDataSource db) : IStore
     private static Account ReadAccount(DbDataReader r) => new()
     {
         Id = r.GetInt32(0),
+        TotpSecret = r.IsDBNull(10) ? null : r.GetString(10),
+        TotpLastStep = r.GetInt64(11),
         Username = r.GetString(1),
         FullName = r.GetString(2),
         PasswordHash = r.GetString(3),

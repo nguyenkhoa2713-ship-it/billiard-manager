@@ -24,6 +24,7 @@
             @if (Permissions.Allows(role, Permission.ManageCatalog)) { <a href="/Products" aria-current="@Current("/Products")">Món</a> <a href="/Tables" aria-current="@Current("/Tables")">Quản lý bàn</a> }
             @if (Permissions.Allows(role, Permission.ViewReports)) { <a href="/Reports" aria-current="@Current("/Reports")">Báo cáo</a> <a href="/Audit" aria-current="@Current("/Audit")">Nhật ký</a> }
             @if (Permissions.Allows(role, Permission.ManageUsers)) { <a href="/Users" aria-current="@Current("/Users")">Tài khoản</a> }
+            @if (Permissions.Allows(role, Permission.ViewReports)) { <a href="/TwoFactor" aria-current="@Current("/TwoFactor")">Bảo mật 2 lớp</a> }
             <a href="/ChangePassword" aria-current="@Current("/ChangePassword")">Đổi mật khẩu</a>
         </nav>
         <form method="post" asp-page="/Logout">
