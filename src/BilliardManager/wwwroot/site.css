@@ -5,7 +5,7 @@ body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; fo
 a { color:inherit; }
 :focus-visible { outline:3px solid var(--brass); outline-offset:2px; }
 
-header { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1.5rem; padding:.7rem max(1rem,calc((100% - 1100px)/2)); background:var(--felt-dark); color:#fff; border-bottom:4px solid var(--rail); }
+header { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1.5rem; padding:.7rem max(1rem,calc((100% - 1280px)/2)); background:var(--felt-dark); color:#fff; border-bottom:4px solid var(--rail); }
 .brand { display:flex; align-items:center; gap:.5rem; font-size:1.1rem; }
 .brand::before { content:"8"; display:grid; place-items:center; width:1.7rem; height:1.7rem; border-radius:50%; font-size:.8rem; color:#111; background:radial-gradient(circle,#fff 0 46%,#111 49%); }
 header nav { display:flex; gap:.25rem; flex:1; min-width:0; overflow-x:auto; }
@@ -79,6 +79,18 @@ header nav { flex-wrap:wrap; }
   .lines td:last-child { flex-basis:100%; min-width:0; }
   .lines .inline { display:flex; margin:0; } .lines .inline input { flex:1; width:0; max-width:none; }
   .lines .inline button { flex:none; }
+}
+
+.confirm { max-width:min(24rem,92vw); border:0; border-radius:12px; padding:1.5rem; background:var(--surface); color:var(--ink); box-shadow:0 12px 40px #0006; }
+.confirm::backdrop { background:#0008; }
+@media (max-width:700px) {
+  .cards, .cards tbody, .cards tr, .cards td { display:block; }
+  .cards thead { display:none; }
+  .cards tr { padding:.5rem 0; border-bottom:2px solid var(--line); }
+  .cards td { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.25rem 1rem; padding:.2rem 0; border:0; white-space:normal; text-align:right; overflow-wrap:anywhere; }
+  .cards td::before { content:attr(data-label); color:var(--muted); }
+  .cards td:empty { display:none; }
+  .cards .inline { flex:1 0 100%; margin:.4rem 0 0; } .cards .inline input { flex:1; width:0; max-width:none; }
 }
 
 @media print { header,form,.noprint { display:none !important; } :root { color-scheme:light; --bg:#fff; --surface:#fff; --ink:#000; --muted:#333; } }

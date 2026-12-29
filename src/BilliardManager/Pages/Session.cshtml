@@ -44,11 +44,18 @@
     <p>Tiền giờ @Money.Format(Model.Bill.HourAmount) + dịch vụ @Money.Format(Model.Bill.ServiceAmount)</p>
     <p class="total">Tạm tính: @Money.Format(Model.Bill.Total)</p>
     <form method="post" asp-page-handler="Pay" class="row">
+        <button disabled hidden></button>
         <input type="hidden" name="id" value="@Model.Session.Id">
         <label>Hình thức <select name="method"><option value="Cash">Tiền mặt</option><option value="Transfer">Chuyển khoản</option></select></label>
         <label>Giảm (%), tối đa @Model.MaxDiscount <input name="discount" type="number" min="0" max="@Model.MaxDiscount" value="0" required></label>
         <label>Lý do giảm <input name="reason" maxlength="200"></label>
-        <button>Thu tiền và đóng bàn</button>
+        <button type="button" popovertarget="confirm-pay">Thu tiền và đóng bàn</button>
+        <div id="confirm-pay" class="confirm" popover>
+            <h2>Thu tiền @Model.TableName?</h2>
+            <p>Tạm tính @Money.Format(Model.Bill.Total), chưa trừ giảm giá. Bàn sẽ được đóng.</p>
+            <button>Xác nhận thu tiền</button>
+            <button type="button" class="ghost" popovertarget="confirm-pay" popovertargetaction="hide">Quay lại</button>
+        </div>
     </form>
 </section>
 </div>

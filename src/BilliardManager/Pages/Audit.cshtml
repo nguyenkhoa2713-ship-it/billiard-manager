@@ -4,12 +4,12 @@
 <h1>Nhật ký thao tác</h1>
 @if (Model.Tampered is { } id) { <p class="error" role="alert">CẢNH BÁO: nhật ký đã bị can thiệp từ dòng #@id.</p> }
 else { <p class="notice">Chuỗi nhật ký nguyên vẹn (@Model.Count dòng).</p> }
-<div class="card scroll"><table>
+<div class="card scroll"><table class="cards">
     <thead><tr><th>#</th><th>Thời gian</th><th>Người dùng</th><th>Thao tác</th><th>Chi tiết</th></tr></thead>
     <tbody>
     @foreach (var e in Model.Entries)
     {
-        <tr><td>@e.Id</td><td>@LocalTime.Format(e.At)</td><td>@e.Username</td><td>@e.Action</td><td>@e.Detail</td></tr>
+        <tr><td data-label="#">@e.Id</td><td data-label="Thời gian">@LocalTime.Format(e.At)</td><td data-label="Người dùng">@e.Username</td><td data-label="Thao tác">@e.Action</td><td data-label="Chi tiết">@e.Detail</td></tr>
     }
     </tbody>
 </table></div>
