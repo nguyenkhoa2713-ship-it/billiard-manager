@@ -89,6 +89,10 @@ public static class AppBuilder
             h.ContentSecurityPolicy = "default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'";
             h.XContentTypeOptions = "nosniff";
             h.XFrameOptions = "DENY";
+            h["Cross-Origin-Embedder-Policy"] = "require-corp";
+            h["Cross-Origin-Opener-Policy"] = "same-origin";
+            h["Cross-Origin-Resource-Policy"] = "same-origin";
+            h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
             h["Referrer-Policy"] = "no-referrer";
             h.CacheControl = "no-cache, no-store";
             h.Pragma = "no-cache";
