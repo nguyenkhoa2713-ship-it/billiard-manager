@@ -2,11 +2,14 @@
 
 Ứng dụng web quản lý quán bi da: ASP.NET Core Razor Pages (.NET 10), PostgreSQL, Docker.
 Phát triển tiếp từ đồ án nhóm môn Công nghệ .NET (bản gốc là ứng dụng WPF).
+Trọng tâm là **chống gian lận và bảo mật** cho quán nhỏ: phân quyền, xác thực 2 lớp, nhật ký phát hiện sửa đổi.
 
+![Sơ đồ bàn](docs/screenshots/floor.png)
 ![Màn hình gọi món và thanh toán](docs/screenshots/session.png)
 ![Nhật ký thao tác](docs/screenshots/audit.png)
 
-Mô hình mối đe dọa: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
+- Mô hình mối đe dọa: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
+- Kết quả kiểm thử bảo mật: [docs/SECURITY_TESTING.md](docs/SECURITY_TESTING.md)
 
 ## Chạy trên máy
 
@@ -22,13 +25,25 @@ Mở http://127.0.0.1:8090, đăng nhập `admin` bằng `ADMIN_PASSWORD`. Hệ 
 - Dừng: `Ctrl+C`, hoặc `docker compose down`
 - Xóa sạch dữ liệu để làm lại: `docker compose down -v`
 
+### Chạy với HTTPS
+
+```bash
+docker compose -f compose.yaml -f compose.https.yaml up -d --build
+```
+
+Mở https://localhost:8443. Trình duyệt cảnh báo vì chứng chỉ do máy tự cấp. Quay lại HTTP: `docker compose up -d --remove-orphans`.
+
+### Xác thực 2 lớp
+
+Quản lý và admin vào **Bảo mật 2 lớp**, thêm khóa vào ứng dụng xác thực (Google hoặc Microsoft Authenticator), rồi nhập mã để bật.
+
 ## Chạy kiểm thử
 
 ```bash
 docker compose run --rm test
 ```
 
-Kiểm thử gồm nghiệp vụ (chạy cả trên kho dữ liệu giả và trên PostgreSQL, trong database riêng `bida_test`) và ứng dụng web qua HTTP.
+Kiểm thử gồm nghiệp vụ (chạy cả trên kho dữ liệu giả và trên PostgreSQL, trong database riêng `bida_test`) và ứng dụng web qua HTTP. GitHub Actions (CI) chạy khi đẩy mã.
 
 ## Chức năng
 - Sơ đồ bàn, mở bàn, gọi món (tự trừ kho), thanh toán tiền mặt hoặc chuyển khoản
@@ -53,15 +68,17 @@ Kiểm thử gồm nghiệp vụ (chạy cả trên kho dữ liệu giả và tr
 |---|---|
 | Lộ mật khẩu | Chỉ lưu hash có salt (PBKDF2, `PasswordHasher` của ASP.NET Core) |
 | Đoán mật khẩu | Khóa 15 phút sau 5 lần sai, giới hạn 10 lần thử/phút theo IP, thông báo lỗi chung |
+| Lộ mật khẩu rồi bị đăng nhập | Xác thực 2 lớp TOTP (tùy chọn): khóa được mã hóa, mỗi mã chỉ dùng một lần |
 | Mật khẩu mặc định | Không có; mật khẩu tạm phải đổi ở lần đăng nhập đầu |
 | Vượt quyền | Kiểm tra quyền phía máy chủ, mặc định từ chối |
 | Phiên bị đánh cắp | Cookie HttpOnly, SameSite=Strict; đăng xuất, khóa hay đổi quyền làm mất phiên |
 | SQL injection | Truy vấn tham số |
-| CSRF, XSS, clickjacking | Antiforgery token, Razor tự mã hóa đầu ra, CSP, X-Frame-Options |
+| CSRF, XSS, clickjacking | Antiforgery token, Razor tự mã hóa đầu ra, CSP, X-Frame-Options, Permissions-Policy, các header Cross-Origin |
 | Lộ bí mật trên Git | Mật khẩu nằm trong `.env`, không commit |
 
 ### Giới hạn hiện tại
-- Chạy HTTP trên localhost. Đưa lên máy chủ thật phải có HTTPS và cờ `Secure` cho cookie.
+- Mặc định chạy HTTP trên localhost; HTTPS dùng chứng chỉ tự cấp. Đưa lên mạng cần tên miền và chứng chỉ thật.
+- Xác thực 2 lớp chưa bắt buộc và chưa có mã khôi phục.
 - Khóa chống đăng nhập song song chỉ đúng khi chạy một máy chủ.
 - Ai biết tên tài khoản có thể cố tình nhập sai để khóa tạm tài khoản đó.
 - Khóa mã hóa cookie và khóa ký nhật ký lưu trong volume Docker, chưa được mã hóa.
@@ -73,3 +90,5 @@ Kiểm thử gồm nghiệp vụ (chạy cả trên kho dữ liệu giả và tr
 - [x] Đợt 1: khung web, đăng nhập, phân quyền, quản lý tài khoản
 - [x] Đợt 2: bàn, gọi món, thanh toán, hủy hóa đơn có duyệt, giới hạn giảm giá, nhật ký thao tác, chốt ca
 - [x] Đợt 3: CI, kiểm thử database, mô hình mối đe dọa
+- [x] Đợt 4: giao diện mới, xác thực 2 lớp, HTTPS cục bộ, quét OWASP ZAP cơ bản
+- [ ] Bắt buộc 2FA cho quản lý và admin, quét các trang sau đăng nhập, triển khai bản demo
