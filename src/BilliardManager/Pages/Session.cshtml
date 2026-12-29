@@ -4,6 +4,7 @@
 <h1>@Model.TableName · phiên #@Model.Session!.Id</h1>
 <p>Bắt đầu @LocalTime.Format(Model.Session.StartedAt) · @Model.Bill!.Minutes phút</p>
 
+<div class="split">
 <section class="card">
     <h2>Gọi món</h2>
     <form method="post" asp-page-handler="Add" class="row">
@@ -16,7 +17,7 @@
         <label>Số lượng <input name="quantity" type="number" min="1" max="100" value="1" required></label>
         <button>Thêm</button>
     </form>
-    <div class="scroll"><table>
+    <div class="scroll"><table class="lines">
     @foreach (var l in Model.Lines)
     {
         <tr>
@@ -50,6 +51,7 @@
         <button>Thu tiền và đóng bàn</button>
     </form>
 </section>
+</div>
 
 @if (Model.CanVoid)
 {

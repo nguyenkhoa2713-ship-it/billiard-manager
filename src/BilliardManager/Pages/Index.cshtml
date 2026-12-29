@@ -2,17 +2,19 @@
 @model IndexModel
 @{ ViewData["Title"] = "Bàn"; }
 <h1>Sơ đồ bàn</h1>
-<div class="grid">
+<p class="summary">@Model.Open.Count bàn đang chơi, @Model.Tables.Count(t => !t.Maintenance && Model.Open.All(s => s.TableId != t.Id)) bàn trống</p>
+@if (Model.Tables.Count == 0) { <p class="card">Chưa có bàn nào. Người quản lý thêm bàn ở mục Quản lý bàn.</p> }
+<div class="floor">
 @foreach (var t in Model.Tables)
 {
     var session = Model.Open.FirstOrDefault(s => s.TableId == t.Id);
-    <article class="card @(session is null ? "" : "busy")">
+    <article class="table @(session is not null ? "busy" : t.Maintenance ? "off" : "")">
         <h2>@t.Name</h2>
         <p>@t.Type · @Money.Format(t.PricePerHour)/giờ</p>
         @if (session is not null)
         {
             <p>Đang chơi từ @LocalTime.Format(session.StartedAt)</p>
-            <a asp-page="/Session" asp-route-id="@session.Id">Gọi món / Thanh toán</a>
+            <a class="action" asp-page="/Session" asp-route-id="@session.Id">Gọi món / Thanh toán</a>
         }
         else if (t.Maintenance) { <span class="badge">Bảo trì</span> }
         else

@@ -1,4 +1,7 @@
 @using System.Security.Claims
+@{
+    string? Current(string path) => (path == "/" ? Context.Request.Path == "/" : Context.Request.Path.StartsWithSegments(path)) ? "page" : null;
+}
 <!doctype html>
 <html lang="vi">
 <head>
@@ -12,16 +15,16 @@
 @if (User.Identity?.IsAuthenticated == true)
 {
     <header>
-        <strong>Quán Bi Da</strong>
+        <strong class="brand">Quán Bi Da</strong>
         <nav>
             @{ Enum.TryParse<Role>(User.FindFirstValue(ClaimTypes.Role), out var role); }
-            <a href="/">Bàn</a>
-            <a href="/Shift">Ca</a>
-            <a href="/Invoices">Hóa đơn</a>
-            @if (Permissions.Allows(role, Permission.ManageCatalog)) { <a href="/Products">Món</a> <a href="/Tables">Quản lý bàn</a> }
-            @if (Permissions.Allows(role, Permission.ViewReports)) { <a href="/Reports">Báo cáo</a> <a href="/Audit">Nhật ký</a> }
-            @if (Permissions.Allows(role, Permission.ManageUsers)) { <a href="/Users">Tài khoản</a> }
-            <a href="/ChangePassword">Đổi mật khẩu</a>
+            <a href="/" aria-current="@Current("/")">Bàn</a>
+            <a href="/Shift" aria-current="@Current("/Shift")">Ca</a>
+            <a href="/Invoices" aria-current="@Current("/Invoices")">Hóa đơn</a>
+            @if (Permissions.Allows(role, Permission.ManageCatalog)) { <a href="/Products" aria-current="@Current("/Products")">Món</a> <a href="/Tables" aria-current="@Current("/Tables")">Quản lý bàn</a> }
+            @if (Permissions.Allows(role, Permission.ViewReports)) { <a href="/Reports" aria-current="@Current("/Reports")">Báo cáo</a> <a href="/Audit" aria-current="@Current("/Audit")">Nhật ký</a> }
+            @if (Permissions.Allows(role, Permission.ManageUsers)) { <a href="/Users" aria-current="@Current("/Users")">Tài khoản</a> }
+            <a href="/ChangePassword" aria-current="@Current("/ChangePassword")">Đổi mật khẩu</a>
         </nav>
         <form method="post" asp-page="/Logout">
             <span>@User.Identity.Name</span>
