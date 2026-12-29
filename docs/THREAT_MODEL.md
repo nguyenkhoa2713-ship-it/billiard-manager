@@ -22,8 +22,8 @@ Người ngoài không có tài khoản; nhân viên muốn lấy tiền hoặc 
 
 | # | Loại | Mối đe dọa | Biện pháp | ASVS | Còn lại |
 |---|---|---|---|---|---|
-| 1 | Giả mạo | Đoán mật khẩu | Khóa sau 5 lần, giới hạn theo IP | V6 | Chưa có xác thực 2 lớp; có thể cố ý làm người khác bị khóa |
-| 2 | Giả mạo | Dùng cookie bị lấy | HttpOnly, SameSite=Strict, đăng xuất làm mất phiên | V7 | Chạy HTTP, cần HTTPS khi đưa lên mạng |
+| 1 | Giả mạo | Đoán mật khẩu | Khóa sau 5 lần, giới hạn theo IP | V6 | 2FA là tùy chọn, chưa bắt buộc; có thể cố ý làm người khác bị khóa |
+| 2 | Giả mạo | Dùng cookie bị lấy | HttpOnly, SameSite=Strict, đăng xuất làm mất phiên | V7 | HTTPS và cờ Secure khi chạy với compose.https.yaml; mặc định vẫn là HTTP cục bộ |
 | 3 | Sửa đổi | Sửa số tiền từ trình duyệt | Máy chủ tự tính | V2 | |
 | 4 | Sửa đổi | Bấm đồng thời để mở trùng bàn, thu hai lần | Khóa ghi, giao dịch, ràng buộc duy nhất | V2 | Chỉ một máy chủ |
 | 5 | Sửa đổi | SQL injection, XSS | Truy vấn tham số, Razor mã hóa đầu ra, CSP | V1, V3 | |
@@ -37,6 +37,6 @@ Người ngoài không có tài khoản; nhân viên muốn lấy tiền hoặc 
 | 13 | Gian lận | Thu tiền mặt không mở bàn | Đối soát ca, theo dõi kho | ngoài phần mềm | Cần camera hoặc kiểm kê |
 
 ## Việc nên làm tiếp
-1. HTTPS và cờ `Secure` cho cookie.
-2. Xác thực 2 lớp (TOTP) cho quản lý và admin.
+1. HTTPS với chứng chỉ thật khi đưa lên mạng.
+2. Bắt buộc 2FA cho quản lý và admin.
 3. Lưu mã hash mới nhất của nhật ký ra nơi khác để phát hiện cắt bớt.

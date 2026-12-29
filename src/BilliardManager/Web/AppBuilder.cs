@@ -54,6 +54,9 @@ public static class AppBuilder
                 o.Events.OnValidatePrincipal = ValidateAsync;
             });
 
+        // Cookie chống CSRF cũng phải có cờ Secure khi chạy HTTPS.
+        services.AddAntiforgery(o => o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest);
+
         services.AddAuthorization(o =>
         {
             o.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();

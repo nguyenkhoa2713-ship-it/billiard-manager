@@ -1,0 +1,18 @@
+# Chạy kèm HTTPS: docker compose -f compose.yaml -f compose.https.yaml up -d --build
+services:
+  web:
+    environment:
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"   # tin header của proxy để biết yêu cầu là HTTPS
+    ports: !reset []   # chỉ đi qua proxy, không cho gọi thẳng vào web để giả header
+
+  proxy:
+    image: caddy:2-alpine
+    depends_on: [web]
+    ports:
+      - "127.0.0.1:8443:8443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+
+volumes:
+  caddy-data:

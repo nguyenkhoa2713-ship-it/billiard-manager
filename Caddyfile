@@ -1,0 +1,5 @@
+https://localhost:8443 {
+	tls internal
+	header Strict-Transport-Security "max-age=86400"
+	reverse_proxy web:8080
+}
